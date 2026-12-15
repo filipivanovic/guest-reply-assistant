@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PROPERTIES } from "../../shared/data";
 import { analyzeMessage, describeError } from "../utils/assistant";
+import { BUDGET_MESSAGE, overBudget, recordSpend } from "../utils/budget";
 
 const Body = z.object({
   propertyId: z.string(),
@@ -24,6 +25,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 429, statusMessage: "Too many requests. Try again in a few minutes." });
   }
 
+  if (overBudget()) throw createError({ statusCode: 503, statusMessage: BUDGET_MESSAGE });
+
   const parsed = Body.safeParse(await readBody(event).catch(() => null));
   if (!parsed.success) throw createError({ statusCode: 400, statusMessage: "Invalid request." });
 
@@ -31,7 +34,9 @@ export default defineEventHandler(async (event) => {
   if (!property) throw createError({ statusCode: 404, statusMessage: "Unknown property." });
 
   try {
-    return await analyzeMessage(property, parsed.data.text, undefined, { guest: parsed.data.guest, stay: parsed.data.stay });
+    const result = await analyzeMessage(property, parsed.data.text, undefined, { guest: parsed.data.guest, stay: parsed.data.stay });
+    recordSpend(result.usage.costUsd);
+    return result;
   } catch (err) {
     const { status, message } = describeError(err);
     throw createError({ statusCode: status, statusMessage: message });
