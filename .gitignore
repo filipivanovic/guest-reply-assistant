@@ -25,3 +25,5 @@ logs
 
 # eval runs
 /evals
+.vercel
+.env*
