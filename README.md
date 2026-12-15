@@ -1,5 +1,7 @@
 # Guest Reply Assistant
 
+**Live demo: https://guest-reply-assistant.vercel.app** (runs on a small daily budget; if it is used up, run it locally)
+
 An inbox for short-term rental hosts. AI reads each guest message, works out what the guest wants, and drafts a reply in the guest's language. The draft is based only on that apartment's house rules, and it cites which rules it used. The host edits and approves every reply. Nothing is sent automatically.
 
 Built as a portfolio project: an AI feature added to a Vue 3 / Nuxt app the way a real product needs it. That means structured output, grounding in a source, guardrails in code, a human in the loop, and evals.
